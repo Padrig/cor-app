@@ -33,6 +33,13 @@ export type AudioItem = {
     tags: string[]
 }
 
+function parseHtmlEntities(str: string): string {
+    return str.replace(/&#([0-9]{1,3});/gi, function(_: string, numStr: string) {
+        const num = Number(numStr);
+        return String.fromCharCode(num);
+    });
+}
+
 const fetchAudioMedia = async (page: number): Promise<WPMediaItem[]> => {
   const res = await axios.get(`${url}&page=${page}`)
   // const total = res.headers['x-wp-total']
@@ -51,9 +58,10 @@ export function useWPAudio() {
     queryKey: ['audioMedia'],
     queryFn: () => fetchAudioMedia(1)
   });
+
   const audioTracks = data.map(item => ({
     id: item.id,
-    title: item.title.rendered,
+    title: parseHtmlEntities(item.title.rendered),
     url: item.source_url,
     mimeType: item.mime_type,
     tags: item.class_list.filter(cls => cls.startsWith('attachment_tag-')).map(cls => cls.replace('attachment_tag-', '')),
