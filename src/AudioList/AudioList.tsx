@@ -3,7 +3,9 @@ import { useWPAudio, type AudioItem as AudioCard, type AudioItem } from './useWP
 
 function AudioCard({ item }: { item: AudioCard }) {
     return (
-        <li key={item.id}>{item.title} {item.tags.join(', ')}</li>
+      <article key={item.id}>
+        {item.title} {item.tags.join(', ')}
+      </article>
     )
 }
 
