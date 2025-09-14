@@ -29,6 +29,7 @@ export type AudioItem = {
     id: number
     title: string
     url: string
+    mimeType: string
     tags: string[]
 }
 
@@ -54,6 +55,7 @@ export function useWPAudio() {
     id: item.id,
     title: item.title.rendered,
     url: item.source_url,
+    mimeType: item.mime_type,
     tags: item.class_list.filter(cls => cls.startsWith('attachment_tag-')).map(cls => cls.replace('attachment_tag-', '')),
   }));
   return { audioTracks, ...rest }

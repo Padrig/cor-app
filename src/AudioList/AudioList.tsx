@@ -1,4 +1,4 @@
-import { useWPAudio, type AudioItem as AudioCard } from './useWPAudio'
+import { useWPAudio, type AudioItem as AudioCard, type AudioItem } from './useWPAudio'
 
 
 function AudioCard({ item }: { item: AudioCard }) {
@@ -7,7 +7,11 @@ function AudioCard({ item }: { item: AudioCard }) {
     )
 }
 
-export function AudioList() {
+interface AudioListProps {
+    onSelect: (item: AudioItem) => void
+}
+
+export function AudioList({ onSelect }: AudioListProps) {
   const { audioTracks, isLoading, error } = useWPAudio();
 
   if (isLoading) return <div>Loading audio tracks...</div>
@@ -16,7 +20,10 @@ export function AudioList() {
   return (
     <ul>
       {audioTracks?.map((item) => (
-        <AudioCard key={item.id} item={item} />))}
+        <div key={item.id} onClick={() => onSelect(item)}>
+          <AudioCard item={item} />
+        </div>
+      ))}
     </ul>
   )
 }
