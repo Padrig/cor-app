@@ -1,7 +1,9 @@
 import axios from 'axios'
 import { useQuery } from '@tanstack/react-query'
 
-const url = 'https://cormeibiontaf.cymru/wp-json/wp/v2/media?media_type=audio'
+const pageSize = 100
+
+const url = `https://cormeibiontaf.cymru/wp-json/wp/v2/media?media_type=audio&per_page=${pageSize}`
 
 type WPMediaItem = {
   id: number
@@ -30,15 +32,23 @@ export type AudioItem = {
     tags: string[]
 }
 
-const fetchAudioMedia = async (): Promise<WPMediaItem[]> => {
-  const res = await axios.get(url)
-  return res.data
+const fetchAudioMedia = async (page: number): Promise<WPMediaItem[]> => {
+  const res = await axios.get(`${url}&page=${page}`)
+  // const total = res.headers['x-wp-total']
+  const totalPages = Number(res.headers['x-wp-totalpages'])
+  if (page === totalPages) {
+    return res.data
+  }
+  const nextPageData = await fetchAudioMedia(page + 1)
+
+  return [...res.data, ...nextPageData]
+
 }
 
 export function useWPAudio() {
   const { data = [], ...rest } = useQuery({
     queryKey: ['audioMedia'],
-    queryFn: fetchAudioMedia
+    queryFn: () => fetchAudioMedia(1)
   });
   const audioTracks = data.map(item => ({
     id: item.id,
